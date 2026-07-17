@@ -1,2 +1,2 @@
-# clo - git cloning manager
-Currently in early WIP stage.
+# gg
+gravity game
