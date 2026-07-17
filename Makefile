@@ -4,14 +4,16 @@ BUILDDIR := build
 SRCDIR   := src
 DEPSDIR  := deps
 
-TARGET   := $(BUILDDIR)/abc
+TARGET   := $(BUILDDIR)/gg
 MAIN     := $(SRCDIR)/main.pas
+
+SOURCES  := $(wildcard src/*.pas)
 
 all: $(TARGET)
 
-$(TARGET): $(MAIN)
+$(TARGET): $(SOURCES)
 	mkdir -p $(dir $@)
-	fpc $< -Fu$(DEPSDIR)/raylib/src -o$@
+	fpc $(MAIN) -Fu$(DEPSDIR)/raylib/src -o$@
 
 run: $(TARGET)
 	$(TARGET)

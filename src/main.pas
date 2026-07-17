@@ -1,7 +1,12 @@
 {$ifdef FPC} {$mode objfpc}{$H+}{$J-} {$endif}
 program gg;
 uses
-    Raylib;
+    Raylib,
+    Utils,
+    Animation,
+    Levels,
+    FirstLevel;
+
 const
     W = 900;
     H = 900;
@@ -10,35 +15,25 @@ const
     THICKNESS = 22;
     GRAVITY   = 0.2;
 
-    PLAYERSIZE = 70;
-
-    ANIMSTEP = 3.0;
-    ANIMMAX  = 90.0;
+    PLAYERSIZE = 35;
 
 type
     TPlayer = record
-        Rect: TRect;
-        Pos:  TVec2;
-        Vel:  TVec2;
+        Rect:    TRect;
+        Pos:     TVec2;
+        Vel:     TVec2;
+        PrevPos: TVec2;
     end;
 
 var
     OuterRect:   TRect;
     InnerRect:   TRect;
+    TopLeft:     TVec2;
+    CellSize:    TVec2;
     Player:      TPlayer;
     Cam:         TCamera2D;
-    Angle:       Single;
-    CurrGravity: TVec2;
 
-    AnimProgress: Single;
-    AnimDir:      Boolean; { false = left, true = right }
-
-function DuringAnim: Boolean;
-begin
-    Result := AnimProgress < ANIMMAX;
-end;
-
-procedure UpdateCollision(var Player: TPlayer);
+procedure UpdateCollision(var Player: TPlayer; Level: TLevel);
 var
     LeftBound:   Single;
     RightBound:  Single;
@@ -65,8 +60,17 @@ begin
         Stuff(Player.Pos.Y, TopBound, Player.Vel.Y);
     if Player.Pos.Y + PLAYERSIZE > BottomBound then
         Stuff(Player.Pos.Y, BottomBound - PLAYERSIZE, Player.Vel.Y);
+
+    if CheckLevelCollision(Level, TopLeft, Player.Rect, CellSize) <> 0 then
+    begin
+        Player.Pos := Player.PrevPos;
+        Player.Vel := Vec(0, 0);
+    end;
 end;
 
+var
+    CurrGravity: TVec2;
+    Angle:       Single;
 begin
     InitWindow(W, H, 'Gravity Game');
     SetConfigFlags(FLAG_MSAA_4X_HINT);
@@ -81,52 +85,38 @@ begin
     OuterRect := Rect(W / 2, H / 2, W - OFF*2, H - OFF*2);
     InnerRect := Rect(W / 2, H / 2, OuterRect.Width - THICKNESS*2, OuterRect.Height - THICKNESS*2);
 
-    Player.Pos := Vec(W / 2 - PLAYERSIZE / 2, H / 2 - PLAYERSIZE / 2);
+    TopLeft := Vec(InnerRect.X - (InnerRect.Width / 2), InnerRect.Y - (InnerRect.Height / 2));
+    CellSize := Vec(InnerRect.Height / GRIDSIZE, InnerRect.Width / GRIDSIZE);
+
+    Player.Pos := TopLeft;
     Player.Vel := Vec(0, 0);
 
-    AnimProgress := ANIMMAX;
-    AnimDir      := false;
+    InitAnim;
 
     while not WindowShouldClose do
     begin
-        if DuringAnim then
-        begin
-            AnimProgress := AnimProgress + ANIMSTEP;
-            if AnimDir = false then
-                Cam.Rotation := Cam.Rotation + ANIMSTEP
-            else
-                Cam.Rotation := Cam.Rotation - ANIMSTEP;
-        end
-        else
-        begin
-            if IsKeyDown(KEY_A) then
-            begin
-                AnimDir := false;
-                AnimProgress := 0;
-            end
-            else if IsKeyDown(KEY_D) then
-            begin
-                AnimDir := true;
-                AnimProgress := 0;
-            end;
-        end;
+        UpdateAnim(Cam);
 
         Angle := Cam.Rotation * DEG2RAD;
         CurrGravity := Vec(Sin(Angle) * GRAVITY, Cos(Angle) * GRAVITY);
 
+        Player.PrevPos := Player.Pos;
         Player.Vel := Player.Vel + CurrGravity;
         Player.Pos := Player.Pos + Player.Vel;
 
-        UpdateCollision(Player);
-
         Player.Rect := Rect(Player.Pos.X, Player.Pos.Y, PLAYERSIZE, PLAYERSIZE);
+
+        UpdateCollision(Player, FIRST_LEVEL);
 
         BeginDrawing;
             ClearBackground(BLACK);
             BeginMode2D(Cam);
                 DrawRectanglePro(OuterRect, Vec(OuterRect.Width/2, OuterRect.Height/2), 0, WHITE);
                 DrawRectanglePro(InnerRect, Vec(InnerRect.Width/2, InnerRect.Height/2), 0, BLACK);
-                DrawRectangleRec(Player.Rect, WHITE);
+
+                RenderLevel(FIRST_LEVEL, TopLeft, CellSize);
+
+                DrawRectangleRec(Player.Rect, Color(52, 235, 235));
             EndMode2D;
         EndDrawing;
     end;
