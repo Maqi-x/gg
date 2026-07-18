@@ -25,15 +25,25 @@ type
         PrevPos: TVec2;
     end;
 
-var
-    OuterRect:   TRect;
-    InnerRect:   TRect;
-    TopLeft:     TVec2;
-    CellSize:    TVec2;
-    Player:      TPlayer;
-    Cam:         TCamera2D;
+    TGravityGame = class
+    private
+        OuterRect:   TRect;
+        InnerRect:   TRect;
+        TopLeft:     TVec2;
+        CellSize:    TVec2;
+        Player:      TPlayer;
+        Level:       TLevel;
+        Cam:         TCamera2D;
 
-procedure UpdateCollision(var Player: TPlayer; Level: TLevel);
+        procedure UpdateCollision;
+        procedure Render;
+
+    public
+        constructor Create;
+        procedure RunLoop;
+    end;
+
+procedure TGravityGame.UpdateCollision;
 var
     LeftBound:   Single;
     RightBound:  Single;
@@ -68,9 +78,7 @@ begin
     end;
 end;
 
-var
-    CurrGravity: TVec2;
-    Angle:       Single;
+constructor TGravityGame.Create;
 begin
     InitWindow(W, H, 'Gravity Game');
     SetConfigFlags(FLAG_MSAA_4X_HINT);
@@ -91,8 +99,29 @@ begin
     Player.Pos := TopLeft;
     Player.Vel := Vec(0, 0);
 
-    InitAnim;
+    Level := FIRST_LEVEL;
 
+    InitAnim;
+end;
+
+procedure TGravityGame.Render;
+begin
+    ClearBackground(BLACK);
+    BeginMode2D(Cam);
+        DrawRectanglePro(OuterRect, Vec(OuterRect.Width/2, OuterRect.Height/2), 0, WHITE);
+        DrawRectanglePro(InnerRect, Vec(InnerRect.Width/2, InnerRect.Height/2), 0, BLACK);
+
+        RenderLevel(FIRST_LEVEL, TopLeft, CellSize);
+
+        DrawRectangleRec(Player.Rect, Color(52, 235, 235));
+    EndMode2D;
+end;
+
+procedure TGravityGame.RunLoop;
+var
+    CurrGravity: TVec2;
+    Angle:       Single;
+begin
     while not WindowShouldClose do
     begin
         UpdateAnim(Cam);
@@ -106,19 +135,18 @@ begin
 
         Player.Rect := Rect(Player.Pos.X, Player.Pos.Y, PLAYERSIZE, PLAYERSIZE);
 
-        UpdateCollision(Player, FIRST_LEVEL);
+        UpdateCollision;
 
         BeginDrawing;
-            ClearBackground(BLACK);
-            BeginMode2D(Cam);
-                DrawRectanglePro(OuterRect, Vec(OuterRect.Width/2, OuterRect.Height/2), 0, WHITE);
-                DrawRectanglePro(InnerRect, Vec(InnerRect.Width/2, InnerRect.Height/2), 0, BLACK);
-
-                RenderLevel(FIRST_LEVEL, TopLeft, CellSize);
-
-                DrawRectangleRec(Player.Rect, Color(52, 235, 235));
-            EndMode2D;
+            Render;
         EndDrawing;
     end;
     CloseWindow;
+end;
+
+var
+    game: TGravityGame;
+begin
+    game := TGravityGame.Create();
+    game.RunLoop();
 end.
