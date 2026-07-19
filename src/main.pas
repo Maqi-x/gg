@@ -78,10 +78,13 @@ begin
     if Player.Pos.Y + PLAYERSIZE > BottomBound then
         Stuff(Player.Pos.Y, BottomBound - PLAYERSIZE, Player.Vel.Y);
 
+    Player.Rect := Rect(Player.Pos.X, Player.Pos.Y, PLAYERSIZE, PLAYERSIZE);
+
     case CheckLevelCollision(CurrLevel, TopLeft, Player.Rect, CellSize) of
         1: begin
             Player.Pos := Player.PrevPos;
             Player.Vel := Vec(0, 0);
+            Player.Rect := Rect(Player.Pos.X, Player.Pos.Y, PLAYERSIZE, PLAYERSIZE);
         end;
         2: LoadNextLevel;
     end;
