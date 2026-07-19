@@ -28,6 +28,7 @@ begin
                 { 0: explicitly ignored }
                 1: DrawRectangleV(Position + Vec(X * CellSize.X, Y * CellSize.Y), CellSize, WHITE);
                 2: DrawRectangleV(Position + Vec(X * CellSize.X, Y * CellSize.Y), CellSize, VIOLET);
+                3: DrawRectangleV(Position + Vec(X * CellSize.X, Y * CellSize.Y), CellSize, GRAY);
             end;
         end;
 end;

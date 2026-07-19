@@ -2,8 +2,7 @@
 unit FirstLevel;
 
 interface
-uses
-    Levels;
+uses Levels;
 
 const
     FIRST_LEVEL: TLevel = (

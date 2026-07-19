@@ -5,7 +5,7 @@ interface
 uses Raylib;
 
 const
-    ANIMSTEP = 3.0;
+    ANIMSTEP = 3.75;
     ANIMMAX  = 90.0;
 
 procedure InitAnim;

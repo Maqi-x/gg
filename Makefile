@@ -13,7 +13,7 @@ all: $(TARGET)
 
 $(TARGET): $(SOURCES)
 	mkdir -p $(dir $@)
-	fpc $(MAIN) -Fu$(DEPSDIR)/raylib/src -o$@
+	fpc $(MAIN) -gl -Fu$(DEPSDIR)/raylib/src -o$@
 
 run: $(TARGET)
 	$(TARGET)

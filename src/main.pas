@@ -5,7 +5,9 @@ uses
     Utils,
     Animation,
     Levels,
-    FirstLevel;
+    FirstLevel,
+    SecondLevel,
+    EndLevel;
 
 const
     W = 900;
@@ -13,7 +15,7 @@ const
 
     OFF       = 180;
     THICKNESS = 22;
-    GRAVITY   = 0.2;
+    GRAVITY   = 0.3;
 
     PLAYERSIZE = 35;
 
@@ -32,10 +34,15 @@ type
         TopLeft:     TVec2;
         CellSize:    TVec2;
         Player:      TPlayer;
-        Level:       TLevel;
         Cam:         TCamera2D;
 
+        CurrLevel:    TLevel;
+        CurrLevelIdx: Integer;
+        Levels:       Array of TLevel;
+
         procedure UpdateCollision;
+        procedure LoadNextLevel;
+
         procedure Render;
 
     public
@@ -71,10 +78,12 @@ begin
     if Player.Pos.Y + PLAYERSIZE > BottomBound then
         Stuff(Player.Pos.Y, BottomBound - PLAYERSIZE, Player.Vel.Y);
 
-    if CheckLevelCollision(Level, TopLeft, Player.Rect, CellSize) <> 0 then
-    begin
-        Player.Pos := Player.PrevPos;
-        Player.Vel := Vec(0, 0);
+    case CheckLevelCollision(CurrLevel, TopLeft, Player.Rect, CellSize) of
+        1: begin
+            Player.Pos := Player.PrevPos;
+            Player.Vel := Vec(0, 0);
+        end;
+        2: LoadNextLevel;
     end;
 end;
 
@@ -96,12 +105,28 @@ begin
     TopLeft := Vec(InnerRect.X - (InnerRect.Width / 2), InnerRect.Y - (InnerRect.Height / 2));
     CellSize := Vec(InnerRect.Height / GRIDSIZE, InnerRect.Width / GRIDSIZE);
 
-    Player.Pos := TopLeft;
-    Player.Vel := Vec(0, 0);
+    SetLength(Levels, 3);
+    Levels[0] := FIRST_LEVEL;
+    Levels[1] := SECOND_LEVEL;
+    Levels[2] := END_LEVEL;
 
-    Level := FIRST_LEVEL;
+    { ugly but works }
+    CurrLevelIdx := -1;
+    LoadNextLevel;
 
     InitAnim;
+end;
+
+procedure TGravityGame.LoadNextLevel;
+begin
+    if CurrLevelIdx = High(Levels) then
+        Exit; { should be unreachable, but just to be sure }
+
+    CurrLevelIdx := CurrLevelIdx + 1;
+    CurrLevel := Levels[CurrLevelIdx];
+    Player.Pos := TopLeft;
+    Player.Vel := Vec(0, 0);
+    Cam.Rotation := 0;
 end;
 
 procedure TGravityGame.Render;
@@ -111,7 +136,7 @@ begin
         DrawRectanglePro(OuterRect, Vec(OuterRect.Width/2, OuterRect.Height/2), 0, WHITE);
         DrawRectanglePro(InnerRect, Vec(InnerRect.Width/2, InnerRect.Height/2), 0, BLACK);
 
-        RenderLevel(FIRST_LEVEL, TopLeft, CellSize);
+        RenderLevel(CurrLevel, TopLeft, CellSize);
 
         DrawRectangleRec(Player.Rect, Color(52, 235, 235));
     EndMode2D;
